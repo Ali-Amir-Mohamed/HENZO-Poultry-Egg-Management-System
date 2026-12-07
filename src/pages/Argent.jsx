@@ -249,10 +249,18 @@ function Depenses({ onAsked }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const { f, setF, keep } = useFiltres()
-  const list = useQuery(async () => must(await supabase.from(TABLES.depenses)
-    .select('*, fournisseur:tiers(nom), article:articles(nom, unite), bande:bandes(code), lot:lots_pondeuses(code)')
-    .gte('date_depense', f.from).lte('date_depense', f.to)
-    .order('date_depense', { ascending: false }).order('created_at', { ascending: false }).limit(1000)), [f.from, f.to])
+  // the chosen period, plus every expense still waiting for validation whatever its date (otherwise one dated
+  // outside the period, e.g. a wrong date in the future, could never be validated)
+  const list = useQuery(async () => {
+    const champs = '*, fournisseur:tiers(nom), article:articles(nom, unite), bande:bandes(code), lot:lots_pondeuses(code)'
+    const [periode, attente] = await Promise.all([
+      supabase.from(TABLES.depenses).select(champs).gte('date_depense', f.from).lte('date_depense', f.to)
+        .order('date_depense', { ascending: false }).order('created_at', { ascending: false }).limit(1000),
+      supabase.from(TABLES.depenses).select(champs).eq('statut', 'a_valider').eq('annulee', false).order('date_depense', { ascending: false }).limit(200)
+    ])
+    const vus = new Set(must(periode).map((d) => d.id))
+    return [...must(attente).filter((d) => !vus.has(d.id)), ...must(periode)]
+  }, [f.from, f.to])
   const depenses = keep(list.data ?? [], {
     activite: (d) => d.activite,
     text: (d) => `${d.libelle} ${t(`categories.${d.categorie}`)} ${d.fournisseur?.nom ?? ''} ${d.bande?.code ?? d.lot?.code ?? ''} ${d.beneficiaire ?? ''}`
@@ -358,7 +366,7 @@ function Depenses({ onAsked }) {
             </div>
           )}
           <div className="grid-2">
-            <Field label={t('saisie.date')}><input type="date" required value={form.date_depense} onChange={set('date_depense')} /></Field>
+            <Field label={t('saisie.date')}><input type="date" required max={localDate()} value={form.date_depense} onChange={set('date_depense')} /></Field>
             <Field label={t('argent.category')}>
               <select value={form.categorie} onChange={(e) => setForm({ ...form, categorie: e.target.value, article_id: '', quantite: '' })}>
                 {CATEGORIES_DEPENSE[form.portee].filter((c) => can(role, 'stock.achat') || !STOCKABLES.includes(c))
