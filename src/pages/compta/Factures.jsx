@@ -83,7 +83,7 @@ export default function Factures() {
               <datalist id="clients-facture">{q.data.clients.map((c) => <option key={c.id} value={c.nom} />)}</datalist>
               {nom.trim() && <small className="muted">{trouve ? t('compta.fact.knownClient') : t('compta.fact.newClient')}</small>}
             </Field>
-            <Field label={t('compta.fact.date')}><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+            <Field label={t('compta.fact.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           </div>
           {client && (
             !ventes.data ? <Loading error={ventes.error} /> : ventes.data.length === 0 ? <p className="muted">{t('compta.fact.noSales')}</p> : (

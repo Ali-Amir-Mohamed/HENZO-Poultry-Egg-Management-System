@@ -52,7 +52,7 @@ export default function FicheBande() {
   // Chicks delivered in several times: each delivery adds to the flock's initial number
   const ajouterLivraison = async () => {
     const v = await ask.form({ title: t('livraisons.add'), icon: 'drumstick', submit: t('dialog.save'), fields: [
-      { name: 'date', label: t('livraisons.dateLabel'), type: 'date', value: new Date().toLocaleDateString('en-CA'), required: true },
+      { name: 'date', label: t('livraisons.dateLabel'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: new Date().toLocaleDateString('en-CA'), required: true },
       { name: 'nombre', label: t('livraisons.numberLabel'), type: 'number', min: 1, required: true }] })
     if (v) await run(supabase.from('livraisons_poussins').insert({ bande_id: id, date_livraison: v.date, nombre: v.nombre }), q.reload)
   }

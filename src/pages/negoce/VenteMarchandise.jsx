@@ -74,7 +74,7 @@ export default function VenteMarchandise({ onVendu }) {
           <datalist id="clients-negoce">{ref.data.clients.map((c) => <option key={c.id} value={c.nom}>{c.ferme_liee_id ? t('negoce.group') : ''}</option>)}</datalist>
         </Field>
         {nouveau ? <Field label={t('negoce.newClientPhone')}><input type="tel" value={form.telephone} onChange={set('telephone')} /></Field>
-          : <Field label={t('saisie.date')}><input type="date" required value={form.date_vente} onChange={set('date_vente')} /></Field>}
+          : <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={form.date_vente} onChange={set('date_vente')} /></Field>}
       </div>
 
       {lignes.map((l, i) => {
@@ -104,7 +104,7 @@ export default function VenteMarchandise({ onVendu }) {
       <button type="button" className="btn ghost sm" onClick={() => setLignes([...lignes, ligneVide()])}><Icon name="plus" size={14} />{t('negoce.addProduct')}</button>
 
       <div className="grid-2">
-        {nouveau && <Field label={t('saisie.date')}><input type="date" required value={form.date_vente} onChange={set('date_vente')} /></Field>}
+        {nouveau && <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={form.date_vente} onChange={set('date_vente')} /></Field>}
         {!groupe && (
           <label className="check-line"><input type="checkbox" checked={form.livrer} onChange={set('livrer')} /><span>{t('negoce.deliver')}</span></label>
         )}

@@ -63,7 +63,7 @@ export default function Saisies() {
     const v = await ask.form({
       title: t('saisies.editTitle', { type: t(`saisies.types.${r.table}`) }), icon: def.icon, submit: t('dialog.save'),
       fields: [
-        { name: 'date', label: t('saisie.date'), type: 'date', value: r.date, required: true },
+        { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: r.date, required: true },
         ...def.fields.map((f) => ({ name: f.name, label: t(`saisie.fields.${f.name}`), type: f.type, min: f.min, step: f.step, value: r[f.name] ?? '', required: !f.optional }))
       ]
     })

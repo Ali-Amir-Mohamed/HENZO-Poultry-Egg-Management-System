@@ -92,7 +92,7 @@ export function HeuresSup() {
   const declarer = async () => {
     const v = await ask.form({ title: t('rh.otDeclare'), icon: 'clock', submit: t('rh.otSend'), message: t('rh.otHint'), fields: [
       { name: 'employe', label: t('rh.employee'), type: 'select', required: true, value: q.data.equipe[0]?.id ?? '', options: q.data.equipe.map((e) => ({ value: e.id, label: e.nom })) },
-      { name: 'date', label: t('saisie.date'), type: 'date', value: localDate(), required: true },
+      { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: localDate(), required: true },
       { name: 'heures', label: t('rh.hours'), type: 'number', min: 0.5, step: 0.5, max: 16, required: true },
       { name: 'nature', label: t('rh.otKind'), type: 'select', value: 'jour', options: [{ value: 'jour', label: t('rh.otDay') }, { value: 'nuit_dimanche_ferie', label: t('rh.otNight') }] },
       { name: 'motif', label: t('rh.otReason'), required: true }

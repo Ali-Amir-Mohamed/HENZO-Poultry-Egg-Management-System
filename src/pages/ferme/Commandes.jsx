@@ -71,7 +71,7 @@ export default function Commandes({ onChange }) {
       message: prix ? t('commandes.expenseAuto', { prix: money(prix, lang) }) : t('commandes.expenseNoPrice'),
       fields: [
         { name: 'recu', label: t('commandes.receivedLabel'), type: 'number', value: l.nombre, min: 1, required: true },
-        { name: 'date', label: t('commandes.receivedDateLabel'), type: 'date', value: today, required: true },
+        { name: 'date', label: t('commandes.receivedDateLabel'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: today, required: true },
         { name: 'reste', label: t('commandes.restDateLabel'), type: 'date', value: '', showIf: (x) => Number(x.recu) > 0 && Number(x.recu) < l.nombre,
           hint: t('commandes.restHint') },
         ...(prix ? [{ name: 'paiement', label: t('commandes.paidHow'), type: 'select', value: 'credit',

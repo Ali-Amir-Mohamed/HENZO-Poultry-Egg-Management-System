@@ -135,7 +135,7 @@ export default function Investisseurs() {
                 {MODES_PAIEMENT.map((m) => <option key={m} value={m}>{t(`modes.${m}`)}</option>)}
               </select>
             </Field>
-            <Field label={t('saisie.date')}><input type="date" required value={op.date_operation} onChange={(e) => setOp({ ...op, date_operation: e.target.value })} /></Field>
+            <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={op.date_operation} onChange={(e) => setOp({ ...op, date_operation: e.target.value })} /></Field>
           </div>
           <Field label={t('saisie.notes')}><input value={op.notes} onChange={(e) => setOp({ ...op, notes: e.target.value })} /></Field>
         </FormCard>

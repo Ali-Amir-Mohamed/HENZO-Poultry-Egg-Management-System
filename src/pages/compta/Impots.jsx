@@ -44,7 +44,7 @@ export default function Impots() {
       { name: 'montant', label: t('argent.amount'), type: 'number', min: 1, value: du > 0 ? du : '', required: true },
       { name: 'mode', label: t('saisie.modeAcompte'), type: 'select', value: 'banque', options: MODES_PAIEMENT.map((m) => ({ value: m, label: t(`modes.${m}`) })) },
       { name: 'activite', label: t('compta.imp.box'), type: 'select', value: 'chair', options: ['chair', 'pondeuse'].map((a) => ({ value: a, label: t(`argent.caisse.${a}`) })) },
-      { name: 'date', label: t('saisie.date'), type: 'date', value: iso(new Date()), required: true },
+      { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: iso(new Date()), required: true },
       { name: 'reference', label: t('compta.imp.receipt') }
     ] })
     if (v) {

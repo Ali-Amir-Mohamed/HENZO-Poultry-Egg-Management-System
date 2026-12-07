@@ -54,7 +54,7 @@ export default function Salaires() {
         { name: 'montant', label: t('demarrage.amount'), type: 'number', min: 1, required: true },
         { name: 'mode', label: t('saisie.modeAcompte'), type: 'select', value: 'especes', options: modes },
         { name: 'motif', label: t('salaires.reason'), type: 'text' },
-        { name: 'date', label: t('saisie.date'), type: 'date', value: new Date().toLocaleDateString('en-CA'), required: true }
+        { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: new Date().toLocaleDateString('en-CA'), required: true }
       ] })
     if (v) await run(supabase.rpc('verser_avance', { p_employe: e.id, p_montant: v.montant, p_mode: v.mode, p_motif: v.motif || null, p_date: v.date }), q.reload)
   }
@@ -116,7 +116,7 @@ export default function Salaires() {
       message: t('circuit.payHint', { n: money(p.net, lang) }),
       fields: [
         { name: 'mode', label: t('saisie.modeAcompte'), type: 'select', value: 'especes', options: modes },
-        { name: 'date', label: t('saisie.date'), type: 'date', value: new Date().toLocaleDateString('en-CA'), required: true }
+        { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: new Date().toLocaleDateString('en-CA'), required: true }
       ] })
     if (v) await run(supabase.rpc('payer_paie', { p_id: p.id, p_mode: v.mode, p_date: v.date }), q.reload)
   }

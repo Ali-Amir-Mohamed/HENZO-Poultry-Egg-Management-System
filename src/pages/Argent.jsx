@@ -166,7 +166,7 @@ function Caisses({ onAsked }) {
               </select>
             </Field>
             <Field label={t('argent.amount')} className="big"><input type="number" min="1" required value={tr.montant} onChange={(e) => setTr({ ...tr, montant: e.target.value })} /></Field>
-            <Field label={t('saisie.date')}><input type="date" required value={tr.date_transfert} onChange={(e) => setTr({ ...tr, date_transfert: e.target.value })} /></Field>
+            <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={tr.date_transfert} onChange={(e) => setTr({ ...tr, date_transfert: e.target.value })} /></Field>
           </div>
           <Field label={t('argent.transferReason')}><input required value={tr.motif} onChange={(e) => setTr({ ...tr, motif: e.target.value })} placeholder={t('argent.transferPh')} /></Field>
         </FormCard>

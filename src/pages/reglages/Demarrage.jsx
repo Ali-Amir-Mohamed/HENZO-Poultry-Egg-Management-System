@@ -170,7 +170,7 @@ function ArgentDeDepart({ investisseurs, already, onSaved, lang }) {
   return (
     <Panel icon="wallet" tone="green" title={t('demarrage.moneyTitle')} subtitle={t('demarrage.moneyHint')}>
       {already > 0 && <div className="alert warn"><Icon name="alert" size={18} />{t('demarrage.alreadyBalances', { count: already })}</div>}
-      <Field label={t('demarrage.balanceDate')}><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+      <Field label={t('demarrage.balanceDate')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
 
       <h3 className="start-title">1. {t('demarrage.partners')}</h3>
       <p className="muted small">{t('demarrage.partnersHint')}</p>

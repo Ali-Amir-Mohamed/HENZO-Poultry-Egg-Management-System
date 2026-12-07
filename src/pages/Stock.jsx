@@ -176,7 +176,7 @@ export default function Stock() {
             <Field label={move.type_mouvement === 'ajustement' ? t('stock.adjustQty') : t('argent.quantity')}>
               <input type="number" step="0.001" required value={move.quantite} onChange={(e) => setMove({ ...move, quantite: e.target.value })} />
             </Field>
-            <Field label={t('saisie.date')}><input type="date" required value={move.date_mouvement} onChange={(e) => setMove({ ...move, date_mouvement: e.target.value })} /></Field>
+            <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={move.date_mouvement} onChange={(e) => setMove({ ...move, date_mouvement: e.target.value })} /></Field>
             {move.type_mouvement === 'entree' && (
               <Field label={t('stock.unitCost')}><input type="number" min="0" value={move.cout_unitaire} onChange={(e) => setMove({ ...move, cout_unitaire: e.target.value })} /></Field>
             )}

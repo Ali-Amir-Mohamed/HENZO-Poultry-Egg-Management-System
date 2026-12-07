@@ -52,7 +52,7 @@ export function useAsk() {
       fields: [
         { name: 'montant', label: t('argent.amount'), type: 'number', value, min: 1, max, required: true, hint },
         { name: 'mode', label: t('saisie.modeAcompte'), type: 'select', value: 'especes', options: modes },
-        ...(withDate ? [{ name: 'date', label: t('saisie.date'), type: 'date', value: new Date().toLocaleDateString('en-CA'), required: true }] : [])
+        ...(withDate ? [{ name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: new Date().toLocaleDateString('en-CA'), required: true }] : [])
       ]
     })
   }

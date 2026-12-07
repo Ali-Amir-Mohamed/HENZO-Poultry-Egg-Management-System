@@ -55,7 +55,7 @@ export default function Prets() {
       fields: [
         { name: 'montant', label: t('argent.amount'), type: 'number', value: Number(p.solde), min: 1, max: Number(p.solde), required: true, hint: t('argent.remaining', { n: money(p.solde, lang) }) },
         { name: 'mode', label: t('saisie.modeAcompte'), type: 'select', value: 'banque', options: MODES_PAIEMENT.map((m) => ({ value: m, label: t(`modes.${m}`) })) },
-        { name: 'date', label: t('saisie.date'), type: 'date', value: localDate(), required: true },
+        { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: localDate(), required: true },
         { name: 'bande', label: t('prets.linkFlockLabel'), type: 'select', value: '', options: [{ value: '', label: '—' }, ...bandes.map((b) => ({ value: b.id, label: b.code }))] }
       ]
     })
@@ -149,7 +149,7 @@ export default function Prets() {
                 {MODES_PAIEMENT.map((m) => <option key={m} value={m}>{t(`modes.${m}`)}</option>)}
               </select>
             </Field>
-            <Field label={t('saisie.date')}><input type="date" required value={pret.date_pret} onChange={(e) => setPret({ ...pret, date_pret: e.target.value })} /></Field>
+            <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={pret.date_pret} onChange={(e) => setPret({ ...pret, date_pret: e.target.value })} /></Field>
           </div>
           <Field label={t('saisie.notes')}><input value={pret.notes} onChange={(e) => setPret({ ...pret, notes: e.target.value })} /></Field>
           <p className="note"><Icon name="clock" size={16} />{t('prets.hint')}</p>

@@ -2170,6 +2170,22 @@ try {
   ok('a backup kept on GitHub only says the storage is not configured', /pas encore configuré/.test((await db.query(`select message from public.sauvegardes order by demandee_le desc limit 1`)).rows[0].message))
 }
 
+// ---------- 0075: no date in the future for what already happened ----------
+{
+  // an old expense dated in the future, recorded before the rule
+  const BAD = (await oneP('kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, date_depense) values ('ferme', 'chair', 'transport', 'Ancienne date future', 60000, 'especes', current_date + 17) returning id`)).id
+  try {
+    await db.exec(readFileSync(new URL('0075_pas_de_date_future.sql', MIG), 'utf8'))
+    await db.exec(readFileSync(new URL('0075_pas_de_date_future.sql', MIG), 'utf8'))
+    ok('migration 0075 runs (twice without error)', true)
+  } catch (e) { ok('migration 0075 runs', false, e.message); process.exit(1) }
+  await expectErr('an expense dated next week is refused', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, date_depense) values ('ferme', 'chair', 'transport', 'Taxi', 3000, 'especes', current_date + 7)`, [], 'Date dans le futur')
+  await expectOk('an expense dated today is accepted', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, date_depense) values ('ferme', 'chair', 'transport', 'Taxi', 3000, 'especes', public.aujourdhui_cameroun())`)
+  await expectErr('a death dated tomorrow is refused', 'kenfack', `insert into public.mortalites (bande_id, nombre, cause, date_constat) select id, 1, 'inconnue', current_date + 2 from public.bandes limit 1`, [], 'Date dans le futur')
+  await expectErr('moving a weighing date into the future is refused', 'kenfack', `update public.pesees set date_pesee = current_date + 5 where id = (select id from public.pesees order by created_at limit 1)`, [], 'Date dans le futur')
+  await expectOk('the old future-dated expense can still be rejected', 'dahirou', `update public.depenses set statut = 'rejetee', motif_rejet = 'mauvaise date' where id = $1`, [BAD])
+}
+
 // ---------- HENZO AGRO reset tool (supabase/outils/remise_a_zero_henzo_agro.sql) ----------
 {
 const compter = async () => {

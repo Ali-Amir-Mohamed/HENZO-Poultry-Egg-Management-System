@@ -110,7 +110,7 @@ function FieldForm({ kind, refData }) {
       <div className="grid-2">
         <label className="field">
           <span>{t('saisie.date')}</span>
-          <input type="date" required value={form[def.dateField]} onChange={set(def.dateField)} />
+          <input type="date" max={new Date().toLocaleDateString('en-CA')} required value={form[def.dateField]} onChange={set(def.dateField)} />
         </label>
         <CibleSelect type={def.cible} refData={refData} value={form.cible} onChange={set('cible')} />
       </div>
@@ -270,7 +270,7 @@ function VenteForm({ refData, onNewClient, onEggsSold }) {
       <div className="grid-2">
         <label className="field">
           <span>{t('saisie.date')}</span>
-          <input type="date" required value={form.date_vente} onChange={set('date_vente')} />
+          <input type="date" max={new Date().toLocaleDateString('en-CA')} required value={form.date_vente} onChange={set('date_vente')} />
         </label>
         <CibleSelect type={form.activite === 'chair' ? 'bande' : 'lot'} refData={refData}
           value={form.cible} onChange={set('cible')} hint={form.activite === 'chair' ? t('saisie.oldestFirst') : null} />

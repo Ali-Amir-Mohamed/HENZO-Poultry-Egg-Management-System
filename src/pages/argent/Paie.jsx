@@ -35,7 +35,7 @@ export function ChargesAReverser() {
       { name: 'montant', label: t('argent.amount'), type: 'number', min: 1, value: du, required: true },
       { name: 'mode', label: t('saisie.modeAcompte'), type: 'select', value: 'banque', options: MODES_PAIEMENT.map((m) => ({ value: m, label: t(`modes.${m}`) })) },
       { name: 'activite', label: t('compta.imp.box'), type: 'select', value: 'chair', options: ['chair', 'pondeuse'].map((a) => ({ value: a, label: t(`argent.caisse.${a}`) })) },
-      { name: 'date', label: t('saisie.date'), type: 'date', value: new Date().toLocaleDateString('en-CA'), required: true },
+      { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: new Date().toLocaleDateString('en-CA'), required: true },
       { name: 'reference', label: t('compta.imp.receipt') }
     ] })
     if (v) await run(supabase.rpc('payer_impot', { p_type: type, p_periode: String(mois).slice(0, 10), p_montant: v.montant, p_mode: v.mode, p_activite: v.activite, p_date: v.date, p_reference: v.reference || null }), q.reload)

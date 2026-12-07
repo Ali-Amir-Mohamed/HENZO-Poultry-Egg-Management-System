@@ -48,7 +48,7 @@ export default function StockBande({ bande }) {
       fields: [
         ...dispo.map((g) => ({ name: g.article_id, label: `${g.nom} (${t(`unitesPl.${g.unite}`)}) — ${t('stockBande.free', { n: n(g.libre), unite: unite(g.unite, g.libre) })}`,
           type: 'number', min: 0, max: g.libre, step: '0.001', value: g.libre })),
-        { name: 'date', label: t('saisie.date'), type: 'date', value: localDate(), required: true }
+        { name: 'date', label: t('saisie.date'), type: 'date', max: new Date().toLocaleDateString('en-CA'), value: localDate(), required: true }
       ]
     })
     if (!v) return

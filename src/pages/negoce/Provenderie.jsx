@@ -104,7 +104,7 @@ export default function Provenderie() {
                   <Field label={poidsSac ? t('provenderie.bagsObtained', { kg: n(poidsSac, 1) }) : t('provenderie.bagsObtainedShort')}>
                     <input type="number" inputMode="numeric" min="1" required value={fab.sacs || (sacsPrevus || '')} onChange={(e) => setFab({ ...fab, sacs: e.target.value })} />
                   </Field>
-                  <Field label={t('saisie.date')}><input type="date" required value={fab.date} onChange={(e) => setFab({ ...fab, date: e.target.value })} /></Field>
+                  <Field label={t('saisie.date')}><input type="date" max={new Date().toLocaleDateString('en-CA')} required value={fab.date} onChange={(e) => setFab({ ...fab, date: e.target.value })} /></Field>
                 </div>
                 {formule && (
                   <div className="table-wrap">
