@@ -286,9 +286,14 @@ function Depenses({ onAsked }) {
   const credit = form.paiement === 'credit'
   // HENZO AGRO keeps chicks in stock: a chick purchase then enters the stock like feed
   const stockable = STOCKABLES.includes(form.categorie) || (form.categorie === 'poussins' && (refs.data?.articles ?? []).some((a) => a.categorie === 'poussins'))
-  // No big anonymous purchase: supplier required above the threshold (database rule too)
-  const supplierRequired = credit || (refs.data?.seuilTiers != null && Number(form.montant) > Number(refs.data.seuilTiers)
-    && !['salaires', 'retrait_associe'].includes(form.categorie))
+  // No big anonymous expense above the threshold (database rule too, 0073): a supplier from the list for stock purchases
+  // and credit; for the rest (rent, upkeep, a payment to a person…) the supplier or simply the name of the person paid
+  const auDessus = refs.data?.seuilTiers != null && Number(form.montant) > Number(refs.data.seuilTiers)
+    && !['salaires', 'retrait_associe', 'impots_taxes', 'cotisations_sociales'].includes(form.categorie)
+  const achatStock = ['poussins', 'aliment', 'medicament'].includes(form.categorie)
+  const supplierRequired = credit || (auDessus && achatStock)
+  const showPayeA = !credit && !achatStock && form.categorie !== 'retrait_associe' && !form.fournisseur_id
+  const payeARequired = showPayeA && auDessus
   const articles = (refs.data?.articles ?? []).filter((a) => a.categorie === form.categorie)
   // A stocked purchase for a broiler flock goes straight into that flock's stock (database trigger)
   const versStock = stockable && form.portee === 'ferme'
@@ -302,7 +307,7 @@ function Depenses({ onAsked }) {
       ...cible,
       categorie: form.categorie,
       categorie_retrait: form.categorie === 'retrait_associe' ? form.categorie_retrait : null,
-      beneficiaire: form.categorie === 'retrait_associe' ? form.beneficiaire : null,
+      beneficiaire: form.categorie === 'retrait_associe' || (showPayeA && form.beneficiaire.trim()) ? form.beneficiaire.trim() : null,
       libelle: form.libelle,
       montant: Number(form.montant),
       fournisseur_id: form.fournisseur_id || null,
@@ -403,6 +408,11 @@ function Depenses({ onAsked }) {
                 {(refs.data?.fournisseurs ?? []).map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}
               </select>
             </Field>
+            {showPayeA && (
+              <Field label={payeARequired ? t('argent.paidToRequired') : t('argent.paidTo')}>
+                <input required={payeARequired} value={form.beneficiaire} onChange={set('beneficiaire')} placeholder={t('argent.paidToHint')} />
+              </Field>
+            )}
           </div>
 
           {stockable && (
@@ -467,7 +477,7 @@ function Depenses({ onAsked }) {
                   <div className="muted small">
                     {day(d.date_depense, lang)} · {t(`categories.${d.categorie}`)}
                     {d.bande ? ` · ${t('saisie.bande')} ${d.bande.code}` : d.lot ? ` · ${t('saisie.lot')} ${d.lot.code}` : ''}
-                    {d.fournisseur ? ` · ${d.fournisseur.nom}` : ''}
+                    {d.fournisseur ? ` · ${d.fournisseur.nom}` : d.beneficiaire ? ` · ${d.beneficiaire}` : ''}
                     {d.article ? ` · ${d.quantite} ${t(`unites.${d.article.unite}`)} ${d.article.nom}` : ''}
                     {d.a_credit ? ` · ${t('argent.supplierCredit')}` : ''}
                   </div>

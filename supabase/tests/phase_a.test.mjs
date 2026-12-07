@@ -2128,6 +2128,19 @@ await expectOk('the HR manager reads the monthly charges', 'rh', `select * from 
 await expectOk('dahirou keeps his HR rights', 'dahirou', `select public.preparer_paie($1, $2)`, [EMP, M])
 }
 
+// ---------- 0073: a big expense paid to a named person ----------
+try {
+  await db.exec(readFileSync(new URL('0073_paye_a.sql', MIG), 'utf8'))
+  await db.exec(readFileSync(new URL('0073_paye_a.sql', MIG), 'utf8'))
+  ok('migration 0073 runs (twice without error)', true)
+} catch (e) { ok('migration 0073 runs', false, e.message); process.exit(1) }
+await expectErr('big rent with no supplier and no name is refused', 'dahirou', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement) values ('generale', 'chair', 'loyer', 'Loyer décembre', 150000, 'especes')`, [], 'personne payée')
+await expectOk('big rent paid to a named landlord is accepted', 'dahirou', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, beneficiaire) values ('generale', 'chair', 'loyer', 'Loyer décembre', 150000, 'especes', 'M. Mbarga (bailleur)')`)
+await expectOk('big upkeep paid to a named repairer is accepted', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, beneficiaire) values ('ferme', 'chair', 'entretien', 'Réparation forage', 120000, 'especes', 'Atangana plombier')`)
+await expectErr('a blank name does not count', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, beneficiaire) values ('ferme', 'chair', 'entretien', 'Réparation', 120000, 'especes', '   ')`, [], 'personne payée')
+await expectErr('a big feed purchase still needs a supplier from the list', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, beneficiaire) values ('ferme', 'chair', 'aliment', 'Aliment', 150000, 'especes', 'Un vendeur')`, [], 'fournisseur')
+await expectOk('a small expense needs nothing', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement) values ('ferme', 'chair', 'entretien', 'Ampoules', 8000, 'especes')`)
+
 // ---------- HENZO AGRO reset tool (supabase/outils/remise_a_zero_henzo_agro.sql) ----------
 {
 const compter = async () => {
