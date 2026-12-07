@@ -2141,6 +2141,35 @@ await expectErr('a blank name does not count', 'kenfack', `insert into public.de
 await expectErr('a big feed purchase still needs a supplier from the list', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement, beneficiaire) values ('ferme', 'chair', 'aliment', 'Aliment', 150000, 'especes', 'Un vendeur')`, [], 'fournisseur')
 await expectOk('a small expense needs nothing', 'kenfack', `insert into public.depenses (portee, activite, categorie, libelle, montant, mode_paiement) values ('ferme', 'chair', 'entretien', 'Ampoules', 8000, 'especes')`)
 
+// ---------- 0074: backups followed in HENZO ----------
+try {
+  await db.exec(readFileSync(new URL('0074_sauvegardes.sql', MIG), 'utf8'))
+  await db.exec(readFileSync(new URL('0074_sauvegardes.sql', MIG), 'utf8'))
+  ok('migration 0074 runs (twice without error)', true)
+} catch (e) { ok('migration 0074 runs', false, e.message); process.exit(1) }
+{
+  await db.query(`select public.noter_sauvegarde(null, 'nuit', true, 'oui', 123456, 'https://github.com/x/actions/runs/1')`)
+  const r = (await db.query(`select statut, stockage, origine, taille_octets from public.sauvegardes order by demandee_le desc limit 1`)).rows[0]
+  ok('the night backup result is recorded', r.statut === 'reussie' && r.stockage === 'externe' && r.origine === 'nuit' && Number(r.taille_octets) === 123456, JSON.stringify(r))
+  ok('ali sees the backups', (await as('ali', `select * from public.sauvegardes`)).rows.length === 1)
+  await expectNoRows('dahirou does not see the backups', 'dahirou', `select * from public.sauvegardes`)
+  await expectErr('ali cannot write a backup result himself', 'ali', `insert into public.sauvegardes (statut) values ('reussie')`)
+  await expectErr('nobody in the app can call noter_sauvegarde', 'ali', `select public.noter_sauvegarde(null, 'nuit', true, 'oui')`)
+  const D = (await db.query(`insert into public.sauvegardes (origine, demandee_par) values ('manuel', $1) returning id`, [U.ali])).rows[0].id
+  await db.query(`select public.noter_sauvegarde($1, 'manuel', false, 'oui')`, [D])
+  const e = (await db.query(`select statut, message from public.sauvegardes where id = $1`, [D])).rows[0]
+  ok('a requested backup that fails is marked failed', e.statut === 'echouee' && /échoué/.test(e.message), JSON.stringify(e))
+  ok('ali is told about the failed backup', Number((await db.query(`select count(*) n from public.notifications where type_notification = 'sauvegarde_echouee' and role_destinataire = 'directeur'`)).rows[0].n) === 1)
+  await db.query(`update public.sauvegardes set terminee_le = now() - interval '2 days' where statut = 'reussie'`)
+  await db.query(`insert into public.sauvegardes (origine, demandee_le) values ('manuel', now() - interval '3 hours')`)
+  await db.query(`select public.verifier_sauvegardes()`)
+  await db.query(`select public.verifier_sauvegardes()`)
+  ok('a request without answer for 2 hours is marked failed', Number((await db.query(`select count(*) n from public.sauvegardes where statut = 'en_cours'`)).rows[0].n) === 0)
+  ok('ali is told once when no backup succeeded for 30 hours', Number((await db.query(`select count(*) n from public.notifications where type_notification = 'sauvegarde_absente'`)).rows[0].n) === 1)
+  await db.query(`select public.noter_sauvegarde(null, 'nuit', true, 'non', 1000)`)
+  ok('a backup kept on GitHub only says the storage is not configured', /pas encore configuré/.test((await db.query(`select message from public.sauvegardes order by demandee_le desc limit 1`)).rows[0].message))
+}
+
 // ---------- HENZO AGRO reset tool (supabase/outils/remise_a_zero_henzo_agro.sql) ----------
 {
 const compter = async () => {

@@ -968,13 +968,43 @@
     }
   },
   "sauvegarde": {
-    "exportTitle": "Exporter toutes les données",
-    "exportHint": "Télécharge une copie lisible (fichier JSON) de toutes les données de la ferme. À ranger en lieu sûr.",
-    "export": "Exporter maintenant",
-    "done": "Export terminé : {{n}} lignes enregistrées dans le fichier.",
-    "autoTitle": "Sauvegarde automatique",
-    "autoText": "Chaque jour, une copie complète et chiffrée de la base est envoyée dans un stockage de sauvegarde indépendant (30 jours de copies quotidiennes, 1 an de copies mensuelles).",
-    "autoWhere": "Stockage Backblaze B2 ou Cloudflare R2, lancé par GitHub Actions > Sauvegarde quotidienne. Restauration : voir docs/RESTAURATION.md dans le projet."
+    "autoTitle": "Sauvegardes automatiques",
+    "autoText": "Chaque nuit à 4 h, une copie complète et chiffrée de la base part dans un stockage séparé de HENZO (30 jours de copies quotidiennes, 1 an de copies mensuelles).",
+    "autoWhere": "La sauvegarde est faite par GitHub, en dehors de HENZO : si HENZO ou Supabase avait un problème, la copie resterait intacte. Restauration : docs/RESTAURATION.md.",
+    "lastOk": "Dernière sauvegarde réussie : {{d}}",
+    "ago": "Il y a {{n}} h · tout va bien",
+    "late": "Il y a {{n}} h : aucune sauvegarde réussie depuis plus de 30 heures",
+    "never": "Aucune sauvegarde enregistrée pour le moment",
+    "neverHint": "La prochaine sauvegarde de la nuit apparaîtra ici, ou cliquez sur « Sauvegarder maintenant ».",
+    "lastFailed": "La sauvegarde du {{d}} a échoué.",
+    "details": "Voir le détail",
+    "githubOnly": "Le stockage séparé n’est pas encore configuré : les copies restent seulement 30 jours sur GitHub.",
+    "noTable": "Le suivi des sauvegardes n’est pas encore installé (migration 0074 à lancer dans Supabase).",
+    "now": "Sauvegarder maintenant",
+    "running": "Sauvegarde en cours… (quelques minutes)",
+    "nowHint": "Utile avant une grosse modification. Le résultat s’affiche ici en 3 à 5 minutes.",
+    "asked": "Sauvegarde demandée : le résultat s’affichera ici dans quelques minutes.",
+    "noFunction": "Le bouton n’est pas encore installé : la fonction « lancer-sauvegarde » doit être ajoutée dans Supabase.",
+    "history": "Les 30 dernières sauvegardes",
+    "origine": {
+      "nuit": "Sauvegarde de la nuit",
+      "manuel": "Demandée dans HENZO"
+    },
+    "stockage": {
+      "externe": "stockage séparé",
+      "github": "GitHub (30 jours)"
+    },
+    "statut": {
+      "en_cours": "En cours",
+      "reussie": "Réussie",
+      "echouee": "Échouée"
+    },
+    "exportTitle": "Télécharger mes données",
+    "exportHint": "Une copie de toutes les données que vous voyez, à garder sur votre ordinateur ou une clé USB.",
+    "excel": "Télécharger en Excel (une feuille par sujet)",
+    "json": "Télécharger le fichier technique (JSON)",
+    "exportWhere": "Le fichier Excel se lit sans HENZO. Rangez-le en lieu sûr : il contient des informations confidentielles (salaires, clients, comptes).",
+    "done": "Téléchargement terminé : {{n}} lignes dans {{f}} feuilles."
   },
   "tiers": {
     "back": "Retour aux réglages",

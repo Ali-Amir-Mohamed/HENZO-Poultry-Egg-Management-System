@@ -15,7 +15,17 @@ name: Sauvegarde quotidienne
 on:
   schedule:
     - cron: '0 3 * * *'   # chaque jour à 3 h UTC (4 h au Cameroun)
-  workflow_dispatch:       # bouton « Run workflow » pour une sauvegarde immédiate
+  workflow_dispatch:       # bouton « Run workflow », ou « Sauvegarder maintenant » dans HENZO (Réglages > Sauvegarde)
+    inputs:
+      demande_id:
+        description: 'Numéro de la demande faite dans HENZO (laisser vide)'
+        required: false
+        type: string
+
+# une seule sauvegarde à la fois
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -135,3 +145,20 @@ jobs:
           path: henzo-*.tar.gz.gpg
           retention-days: 30
           if-no-files-found: error
+
+      # Le résultat (réussie / échouée) est écrit dans HENZO : Réglages > Sauvegarde, et alerte au directeur en cas d'échec
+      - name: Noter le résultat dans HENZO
+        if: always()
+        continue-on-error: true
+        env:
+          RESULTAT: ${{ job.status }}
+          DEMANDE_ID: ${{ inputs.demande_id }}
+          ORIGINE: ${{ github.event_name == 'schedule' && 'nuit' || 'manuel' }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          PSQL=/usr/lib/postgresql/17/bin/psql
+          [ -x "$PSQL" ] || PSQL=psql
+          TAILLE=$(stat -c %s henzo-*.tar.gz.gpg 2>/dev/null | head -n 1 || true)
+          "$PSQL" "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v id="$DEMANDE_ID" -v origine="$ORIGINE" -v ok="$RESULTAT"             -v stockage="${STOCKAGE:-non}" -v taille="$TAILLE" -v lien="$LIEN" <<'SQL'
+          select public.noter_sauvegarde(nullif(:'id', '')::uuid, :'origine', :'ok' = 'success', :'stockage', nullif(:'taille', '')::bigint, :'lien');
+          SQL

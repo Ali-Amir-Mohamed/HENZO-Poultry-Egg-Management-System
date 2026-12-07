@@ -968,13 +968,43 @@
     }
   },
   "sauvegarde": {
-    "exportTitle": "Export all data",
-    "exportHint": "Downloads a readable copy (JSON file) of all the farm's data. Keep it somewhere safe.",
-    "export": "Export now",
-    "done": "Export finished: {{n}} rows saved in the file.",
-    "autoTitle": "Automatic backup",
-    "autoText": "Every day, a full encrypted copy of the database is sent to an independent backup storage (30 days of daily copies, 1 year of monthly copies).",
-    "autoWhere": "Backblaze B2 or Cloudflare R2 storage, run by GitHub Actions > Daily backup. Restore: see docs/RESTAURATION.md in the project."
+    "autoTitle": "Automatic backups",
+    "autoText": "Every night at 4 am, a full encrypted copy of the database goes to a storage separate from HENZO (30 days of daily copies, 1 year of monthly copies).",
+    "autoWhere": "The backup is made by GitHub, outside HENZO: if HENZO or Supabase had a problem, the copy would stay safe. Restore: docs/RESTAURATION.md.",
+    "lastOk": "Last successful backup: {{d}}",
+    "ago": "{{n}} h ago · all good",
+    "late": "{{n}} h ago: no successful backup for more than 30 hours",
+    "never": "No backup recorded yet",
+    "neverHint": "The next night backup will appear here, or click « Back up now ».",
+    "lastFailed": "The backup of {{d}} failed.",
+    "details": "See details",
+    "githubOnly": "The separate storage is not configured yet: copies are only kept 30 days on GitHub.",
+    "noTable": "Backup tracking is not installed yet (migration 0074 to run in Supabase).",
+    "now": "Back up now",
+    "running": "Backup running… (a few minutes)",
+    "nowHint": "Useful before a big change. The result shows here within 3 to 5 minutes.",
+    "asked": "Backup requested: the result will show here in a few minutes.",
+    "noFunction": "The button is not installed yet: the « lancer-sauvegarde » function must be added in Supabase.",
+    "history": "Last 30 backups",
+    "origine": {
+      "nuit": "Night backup",
+      "manuel": "Requested in HENZO"
+    },
+    "stockage": {
+      "externe": "separate storage",
+      "github": "GitHub (30 days)"
+    },
+    "statut": {
+      "en_cours": "Running",
+      "reussie": "Succeeded",
+      "echouee": "Failed"
+    },
+    "exportTitle": "Download my data",
+    "exportHint": "A copy of all the data you can see, to keep on your computer or a USB stick.",
+    "excel": "Download as Excel (one sheet per topic)",
+    "json": "Download the technical file (JSON)",
+    "exportWhere": "The Excel file can be read without HENZO. Keep it safe: it holds confidential information (salaries, customers, accounts).",
+    "done": "Download finished: {{n}} rows in {{f}} sheets."
   },
   "tiers": {
     "back": "Back to settings",
